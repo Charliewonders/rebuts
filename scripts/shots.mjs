@@ -17,7 +17,7 @@ const { SAMPLE_NOTES } = await import("../src/sample.ts");
 
 const browser = await chromium.launch({ channel: "msedge" });
 const problems = [];
-const widths = [["phone", 375, 812], ["tablet", 768, 1024], ["desktop", 1440, 900]];
+const widths = [["320", 320, 640], ["360", 360, 780], ["390", 390, 844], ["768", 768, 1024], ["1024", 1024, 768], ["1280", 1280, 800], ["1536", 1536, 864]];
 for (const scheme of ["light", "dark"]) {
   for (const [name, width, height] of widths) {
     const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, deviceScaleFactor: 1, permissions: ["clipboard-read", "clipboard-write"] });
@@ -54,6 +54,10 @@ for (const scheme of ["light", "dark"]) {
     await page.goto(BASE + "/r/doesnotexist123");
     await page.getByText("This review is not here").waitFor();
     await shot("gone");
+    await page.goto(BASE + "/privacy");
+    await shot("privacy");
+    await page.goto(BASE + "/no-such-page");
+    await shot("not-found");
     await page.goto(BASE + "/");
     await page.locator(".hero").getByRole("button", { name: "Try a sample year" }).click();
     await page.waitForTimeout(2200);

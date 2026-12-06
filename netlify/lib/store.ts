@@ -3,6 +3,7 @@ export interface KV {
   get<T>(key: string): Promise<T | null>;
   set(key: string, value: unknown): Promise<void>;
   delete(key: string): Promise<void>;
+  list(prefix: string): Promise<string[]>;
 }
 
 export function memoryKV(): KV & { size(): number } {
@@ -11,6 +12,7 @@ export function memoryKV(): KV & { size(): number } {
     async get<T>(k: string) { const v = m.get(k); return v === undefined ? null : (JSON.parse(v) as T); },
     async set(k, v) { m.set(k, JSON.stringify(v)); },
     async delete(k) { m.delete(k); },
+    async list(prefix) { return [...m.keys()].filter((k) => k.startsWith(prefix)); },
     size: () => m.size,
   };
 }

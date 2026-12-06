@@ -7,6 +7,7 @@ import { ReviewBody, markId, winId } from "./ReviewBody.tsx";
 import { ShareBox } from "./ShareBox.tsx";
 import { StoryButton } from "./Story.tsx";
 import { SharedPage } from "./SharedPage.tsx";
+import { NotFoundPage, PrivacyPage } from "./Pages.tsx";
 
 type Phase =
   | { kind: "compose" }
@@ -91,23 +92,25 @@ export function App() {
   }
 
   const receiptCount = done ? receiptTotal(done.review.themes) : 0;
-  const sharedId = location.pathname.match(/^\/r\/([A-Za-z0-9_-]{8,40})\/?$/)?.[1];
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  const sharedId = path.match(/^\/r\/([A-Za-z0-9_-]{8,40})$/)?.[1];
+  const other = sharedId ? null : path === "/privacy" ? "privacy" : path === "/" ? null : "missing";
 
   return (
     <>
-      <a className="skip" href={sharedId ? "#main" : "#work"}>{sharedId ? "Skip to the review" : "Skip to your notes"}</a>
+      <a className="skip" href={sharedId || other ? "#main" : "#work"}>{sharedId || other ? "Skip to content" : "Skip to your notes"}</a>
       <header className="wrap top">
         <a className="brand" href="/" aria-label="Receipts, home">
           <span className="brand-mark" aria-hidden="true" />
           Receipts
         </a>
         <nav className="top-links" aria-label="Site">
-          <a className="link" href="#how">How it works</a>
+          {sharedId || other ? <a className="link" href="/">Write your review</a> : <a className="link" href="#how">How it works</a>}
         </nav>
       </header>
 
       <main id="main">
-        {sharedId ? <SharedPage id={sharedId} /> : (
+        {sharedId ? <SharedPage id={sharedId} /> : other === "privacy" ? <PrivacyPage /> : other === "missing" ? <NotFoundPage /> : (
           <>
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
@@ -253,7 +256,11 @@ export function App() {
       </main>
 
       <footer className="wrap foot t-small">
-        <p>Receipts is free. Your notes are sent once to write your review, then dropped. Nothing is saved unless you choose to share.</p>
+        <p>Receipts is free. Your notes are sent once to write your review, and we do not save them. Nothing is kept unless you choose to share.</p>
+        <nav className="foot-links" aria-label="Footer">
+          <a className="link" href="/privacy">Privacy</a>
+          <a className="link" href="https://github.com/Charliewonders/receipts" rel="noopener noreferrer">Source code</a>
+        </nav>
       </footer>
     </>
   );

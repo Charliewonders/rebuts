@@ -4,6 +4,7 @@ import { writeReview, type GatewayEnv } from "./gateway.ts";
 import { dailyCap, refundQuota, takeQuota } from "./quota.ts";
 import { deleteShare, hold, readShare, share } from "./shares.ts";
 import type { KV } from "./store.ts";
+import { dailySweep } from "./sweep.ts";
 
 export type Deps = {
   kv: KV;
@@ -48,6 +49,7 @@ export async function handleReview(req: Request, d: Deps): Promise<Response> {
   const problem = checkInput(notes);
   if (problem) return fail(problem, 400);
   const now = d.now?.() ?? Date.now();
+  await dailySweep(d.kv, now).catch(() => 0);
   const q = await takeQuota(d.kv, d.ip, new Date(now), dailyCap(d.env.RECEIPTS_DAILY_CAP));
   if (!q.ok) return fail(q.reason, 429);
   const r = await writeReview(notes, role, d.env, d.fetchFn);

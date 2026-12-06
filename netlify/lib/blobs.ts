@@ -8,6 +8,7 @@ export function blobsKV(): KV {
     async get<T>(key: string) { return ((await store.get(key, { type: "json" })) as T | null) ?? null; },
     async set(key, value) { await store.setJSON(key, value); },
     async delete(key) { await store.delete(key); },
+    async list(prefix) { return (await store.list({ prefix })).blobs.map((b) => b.key); },
   };
 }
 

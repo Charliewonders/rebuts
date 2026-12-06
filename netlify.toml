@@ -4,3 +4,15 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# The app is one page. /privacy is served by it; any other unknown path gets the app's 404 screen
+# with a real 404 status. /api/* and /r/:id are functions and match first.
+[[redirects]]
+  from = "/privacy"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 404
