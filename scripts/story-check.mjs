@@ -1,0 +1,12 @@
+import { preview } from "vite";
+import { chromium } from "playwright-core";
+const server = await preview({ preview: { port: 4175, strictPort: true }, logLevel: "error" });
+const b = await chromium.launch({ channel: "msedge" });
+const p = await (await b.newContext({ acceptDownloads: true })).newPage();
+await p.goto("http://localhost:4175/");
+await p.locator(".hero").getByRole("button", { name: "Try a sample year" }).click();
+await p.getByRole("button", { name: "See it as a story" }).click();
+const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Save this card as an image" }).click()]);
+await d.saveAs("reports/card-1.png");
+console.log("saved", d.suggestedFilename());
+await b.close(); await new Promise((r) => server.httpServer.close(r)); process.exit(0);

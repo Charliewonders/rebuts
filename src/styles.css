@@ -184,6 +184,36 @@ button, input, textarea { font: inherit; color: inherit; }
   .wrap { width: min(100% - 2 * var(--s4), 1200px); }
   .sheet, .specimen { padding: var(--s5); }
   .lists { grid-template-columns: minmax(0, 1fr); }
-  .actions .btn { flex: 1 1 100%; }
+  .actions > .btn { flex: 1 1 100%; }
   .top-links { display: none; }
 }
+
+/* share */
+.share { display: grid; gap: var(--s4); padding-top: var(--s5); }
+.copy-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); }
+.check { display: flex; gap: var(--s3); align-items: center; min-height: var(--target); cursor: pointer; }
+.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--action); flex: none; }
+.btn-icon { width: var(--target); padding: 0; }
+.receipt-static { cursor: default; }
+.review-head { display: grid; gap: var(--s3); }
+.band-shared { padding-top: var(--s5); }
+.shared { max-width: 760px; }
+
+/* story: one card at a time; the card is a picture of the year, so its type scales with it */
+.story { border: 0; padding: 0; background: transparent; max-width: min(100vw - 2 * var(--s4), 480px); width: 100%; color: var(--ink); }
+.story::backdrop { background: rgba(15, 21, 34, 0.72); }
+.story-inner { container-type: inline-size; background: var(--sheet); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s4); }
+.story-top, .story-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.card { margin: 0; aspect-ratio: 4 / 5; border-radius: var(--radius); padding: 8.9cqw; display: flex; flex-direction: column; gap: 3cqw; overflow: hidden; color: var(--on-marker); }
+.card-ink { background: #172033; color: #f8fafc; }
+.card-sheet { background: #f8fafc; box-shadow: inset 0 0 0 1px var(--line); }
+.card-m0 { background: var(--m0); } .card-m1 { background: var(--m1); } .card-m2 { background: var(--m2); }
+.card-m3 { background: var(--m3); } .card-m4 { background: var(--m4); } .card-m5 { background: var(--m5); }
+.card-kicker { font: 700 3.4cqw / 1.3 var(--sans); }
+.card-title { font: 700 9cqw / 1.02 var(--sans); letter-spacing: -0.02em; font-stretch: 85%; text-wrap: balance; margin-top: 3cqw; }
+.card-lines { list-style: none; padding: 0; display: grid; gap: 2.4cqw; font: 400 4.1cqw / 1.35 var(--sans); }
+.card-quote { font: 400 3.7cqw / 1.45 var(--serif); background: rgba(255, 255, 255, 0.75); padding: 2cqw 1.6cqw; border-radius: 2px; }
+.card-ink .card-quote { background: var(--m0); }
+.card-brand { margin-top: auto; display: flex; align-items: center; gap: 2cqw; font: 700 3.4cqw / 1 var(--sans); }
+.card-brand .brand-mark { width: 1.9cqw; height: 3.4cqw; }
+.card-m0 .card-brand .brand-mark { background: #172033; }

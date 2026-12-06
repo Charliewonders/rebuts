@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LIMITS, toMarkdown, verifyReceipts, type Checked } from "../netlify/lib/receipts.ts";
-import { marksFor, segments, type Mark } from "./highlight.ts";
+import { marksFor, segments } from "./highlight.ts";
 import { SAMPLE_NOTES, SAMPLE_REVIEW, SAMPLE_ROLE } from "./sample.ts";
+import { I, Icon, Status, plural, receiptTotal } from "./ui.tsx";
+import { ReviewBody, markId, winId } from "./ReviewBody.tsx";
+import { ShareBox } from "./ShareBox.tsx";
+import { StoryButton } from "./Story.tsx";
+import { SharedPage } from "./SharedPage.tsx";
 
 type Phase =
   | { kind: "compose" }
   | { kind: "working" }
-  | { kind: "done"; review: Checked; notes: string; sample: boolean; left?: number }
+  | { kind: "done"; review: Checked; notes: string; sample: boolean; left?: number; heldId?: string }
   | { kind: "error"; code: string };
 
 const ERRORS: Record<string, string> = {
@@ -20,31 +25,6 @@ const ERRORS: Record<string, string> = {
   no_gateway: "The writing service is not set up on this copy of the site. Try the sample year instead.",
   network: "Could not reach Receipts. Check your connection, then try again.",
 };
-
-const Icon = ({ d, size = 18, className }: { d: string; size?: number; className?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-    <path d={d} />
-  </svg>
-);
-const I = {
-  ok: "M20 6 9 17l-5-5",
-  alert: "M12 8v5m0 3.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z",
-  info: "M12 16v-5m0-3v.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
-  spin: "M21 12a9 9 0 1 1-6.2-8.6",
-  quote: "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 5 5v6",
-  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
-  down: "M12 4v12m-5-5 5 5 5-5M5 20h14",
-  edit: "M4 20h4L19 9l-4-4L4 16v4Z",
-};
-
-function Status({ tone, icon, children, live }: { tone: "ok" | "error" | "info"; icon: string; children: React.ReactNode; live?: boolean }) {
-  return (
-    <p className={`status status-${tone}`} role={live ? (tone === "error" ? "alert" : "status") : undefined}>
-      <Icon d={icon} className={icon === I.spin ? "spin" : undefined} />
-      <span>{children}</span>
-    </p>
-  );
-}
 
 export function App() {
   const [notes, setNotes] = useState("");
@@ -71,7 +51,7 @@ export function App() {
       const res = await fetch("/api/review", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ notes, role }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return setPhase({ kind: "error", code: data.error ?? "upstream" });
-      setPhase({ kind: "done", review: data.review, notes, sample: false, left: data.left });
+      setPhase({ kind: "done", review: data.review, notes, sample: false, left: data.left, heldId: data.heldId });
     } catch {
       setPhase({ kind: "error", code: "network" });
     }
@@ -85,8 +65,6 @@ export function App() {
 
   const done = phase.kind === "done" ? phase : null;
   const marks = useMemo(() => (done ? marksFor(done.notes, done.review.themes) : []), [done]);
-  const markId = (m: Pick<Mark, "theme" | "win" | "receipt">) => `mark-${m.theme}-${m.win}-${m.receipt}`;
-  const winId = (t: number, w: number) => `win-${t}-${w}`;
 
   function jumpTo(id: string, key: string) {
     setActive(key);
@@ -112,11 +90,12 @@ export function App() {
     URL.revokeObjectURL(url);
   }
 
-  const receiptCount = done ? done.review.themes.reduce((n, t) => n + t.wins.reduce((k, w) => k + w.receipts.length, 0), 0) : 0;
+  const receiptCount = done ? receiptTotal(done.review.themes) : 0;
+  const sharedId = location.pathname.match(/^\/r\/([A-Za-z0-9_-]{8,40})\/?$/)?.[1];
 
   return (
     <>
-      <a className="skip" href="#work">Skip to your notes</a>
+      <a className="skip" href={sharedId ? "#main" : "#work"}>{sharedId ? "Skip to the review" : "Skip to your notes"}</a>
       <header className="wrap top">
         <a className="brand" href="/" aria-label="Receipts, home">
           <span className="brand-mark" aria-hidden="true" />
@@ -127,7 +106,9 @@ export function App() {
         </nav>
       </header>
 
-      <main>
+      <main id="main">
+        {sharedId ? <SharedPage id={sharedId} /> : (
+          <>
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <h1 id="hero-title" className="t-display">Your year, with receipts.</h1>
@@ -243,7 +224,7 @@ export function App() {
                     <p className="t-small muted">{done.sample ? "Sample year: a made-up product designer" : "Your self-review"}</p>
                     <h2 id="review-title" className="t-title" ref={reviewHead} tabIndex={-1}>{done.review.headline || "My year"}</h2>
                     <Status tone="ok" icon={I.ok}>
-                      {done.review.kept} {done.review.kept === 1 ? "claim" : "claims"}, backed by {receiptCount} {receiptCount === 1 ? "quote" : "quotes"} from your notes
+                      {plural(done.review.kept, "claim", "claims")}, backed by {plural(receiptCount, "quote", "quotes")} from your notes
                     </Status>
                     {done.review.dropped > 0 && (
                       <Status tone="info" icon={I.info}>
@@ -252,64 +233,23 @@ export function App() {
                     )}
                   </div>
 
-                  {done.review.themes.map((t, ti) => (
-                    <section className="theme" key={ti} aria-labelledby={`theme-${ti}`}>
-                      <h3 className="t-body strong theme-title" id={`theme-${ti}`}>
-                        <span className={`swatch m${ti % 6}`} aria-hidden="true" />
-                        {t.title}
-                      </h3>
-                      <ul className="wins">
-                        {t.wins.map((w, wi) => (
-                          <li className={`win${active === winId(ti, wi) ? " is-active" : ""}`} id={winId(ti, wi)} key={wi} tabIndex={-1}>
-                            <p className="claim">{w.claim}</p>
-                            {w.impact && <p className="muted">{w.impact}</p>}
-                            <ul className="receipts" aria-label="Receipts">
-                              {w.receipts.map((r, ri) => {
-                                const id = markId({ theme: ti, win: wi, receipt: ri });
-                                return (
-                                  <li key={ri}>
-                                    <button className="receipt" type="button" onClick={() => jumpTo(id, id)} aria-label={`Show this quote in your notes: ${r}`}>
-                                      <Icon d={I.quote} size={16} />
-                                      <span className={`receipt-text m${ti % 6}`}>{r}</span>
-                                    </button>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  ))}
-
-                  {(done.review.growth.length > 0 || done.review.nextYear.length > 0) && (
-                    <div className="lists">
-                      {done.review.growth.length > 0 && (
-                        <section aria-labelledby="growth">
-                          <h3 className="t-body strong" id="growth">What I got better at</h3>
-                          <ul className="plain-list">{done.review.growth.map((g, i) => <li key={i}>{g}</li>)}</ul>
-                        </section>
-                      )}
-                      {done.review.nextYear.length > 0 && (
-                        <section aria-labelledby="next">
-                          <h3 className="t-body strong" id="next">Next year</h3>
-                          <ul className="plain-list">{done.review.nextYear.map((g, i) => <li key={i}>{g}</li>)}</ul>
-                        </section>
-                      )}
-                    </div>
-                  )}
+                  <ReviewBody review={done.review} active={active} onReceipt={(id) => jumpTo(id, id)} />
 
                   <div className="actions">
                     <button className="btn btn-primary" type="button" onClick={copy}><Icon d={I.copy} />Copy review</button>
                     <button className="btn btn-secondary" type="button" onClick={download}><Icon d={I.down} />Download as text</button>
+                    <StoryButton review={done.review} />
                   </div>
                   {copied && <Status tone="ok" icon={I.ok} live>Copied. Paste it into your review form.</Status>}
                   {done.left !== undefined && <p className="hint">You can write {done.left} more {done.left === 1 ? "review" : "reviews"} today.</p>}
+                  <ShareBox heldId={done.heldId} />
                 </article>
               )}
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       <footer className="wrap foot t-small">
