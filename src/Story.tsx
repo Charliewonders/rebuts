@@ -46,7 +46,7 @@ export function StoryButton({ review }: { review: Checked }) {
             <p className="card-title">{card.title}</p>
             {card.lines.length > 0 && <ul className="card-lines">{card.lines.map((l, k) => <li key={k}>{l}</li>)}</ul>}
             {card.quote && <p className="card-quote">{card.quote}</p>}
-            <p className="card-brand"><span className="brand-mark" aria-hidden="true" />Receipts</p>
+            <p className="card-brand"><span className="brand-mark" aria-hidden="true" /><span lang="ca">Rebuts</span> <em className="gloss">receipts</em></p>
           </figure>
           <div className="story-nav">
             <button className="btn btn-secondary btn-icon" type="button" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous card"><Icon d={I.prev} /></button>

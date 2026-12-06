@@ -80,7 +80,11 @@ button, input, textarea { font: inherit; color: inherit; }
 /* frame */
 .wrap { width: min(100% - 2 * var(--s5), 1200px); margin-inline: auto; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 72px; }
-.brand { display: inline-flex; align-items: center; gap: var(--s2); font: 700 var(--title) / 1 var(--sans); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; min-height: var(--target); }
+.brand { display: inline-flex; align-items: baseline; gap: var(--s2); font: 700 var(--title) / 1 var(--sans); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; min-height: var(--target); }
+.gloss { font: italic 400 var(--body) / 1 var(--serif); letter-spacing: 0; color: var(--ink-soft); }
+.brand .gloss { margin-inline-start: 2px; }
+.entry { font: 400 var(--body) / 1.5 var(--serif); color: var(--ink); }
+.entry-word { font: 700 var(--body) / 1.5 var(--sans); letter-spacing: 0.01em; }
 .brand-mark { width: 14px; height: 22px; background: var(--m0); border-radius: 2px; transform: skewX(-12deg); }
 .top-links { display: flex; gap: var(--s4); }
 .link { color: var(--action); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; min-height: var(--target); display: inline-flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -214,7 +218,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .card-lines { list-style: none; padding: 0; display: grid; gap: 2.4cqw; font: 400 max(0.875rem, 4.1cqw) / 1.35 var(--sans); }
 .card-quote { font: 400 max(0.8125rem, 3.7cqw) / 1.45 var(--serif); background: rgba(255, 255, 255, 0.75); padding: 2cqw 1.6cqw; border-radius: 2px; }
 .card-ink .card-quote { background: var(--m0); }
-.card-brand { margin-top: auto; display: flex; align-items: center; gap: 2cqw; font: 700 max(0.8125rem, 3.4cqw) / 1 var(--sans); }
+.card-brand { margin-top: auto; display: flex; align-items: baseline; gap: 2cqw; font: 700 max(0.8125rem, 3.4cqw) / 1 var(--sans); }
+.card-brand .gloss { font: italic 400 max(0.8125rem, 3cqw) / 1 var(--serif); color: inherit; }
 .card-brand .brand-mark { width: 1.9cqw; height: 3.4cqw; }
 .card-m0 .card-brand .brand-mark { background: #172033; }
 

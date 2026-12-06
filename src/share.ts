@@ -1,5 +1,5 @@
 // Share links. The delete key never leaves this browser except to delete the link.
-const KEY = (id: string) => `receipts:delete:${id}`;
+const KEY = (id: string) => `rebuts:delete:${id}`;
 
 export type Made = { id: string; url: string; until: number };
 

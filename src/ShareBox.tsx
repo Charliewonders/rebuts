@@ -4,7 +4,7 @@ import { I, Icon, Status, shortDate } from "./ui.tsx";
 
 const SHARE_ERRORS: Record<string, string> = {
   expired: "This review is more than 30 minutes old, so it can no longer be shared. Write it again to get a fresh one.",
-  network: "Could not reach Receipts. Check your connection, then try again.",
+  network: "Could not reach Rebuts. Check your connection, then try again.",
 };
 
 export function ShareBox({ heldId }: { heldId?: string }) {

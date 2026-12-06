@@ -54,7 +54,7 @@ export function NotFoundPage() {
         <div className="sheet review">
           <h1 className="t-title" id="nf-title">This page is not here</h1>
           <p>The address may be mistyped, or the page may have moved.</p>
-          <div className="actions"><a className="btn btn-primary" href="/">Go to Receipts</a></div>
+          <div className="actions"><a className="btn btn-primary" href="/">Go to Rebuts</a></div>
         </div>
       </div>
     </section>

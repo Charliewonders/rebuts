@@ -19,12 +19,12 @@ const ERRORS: Record<string, string> = {
   too_short: `Add a bit more. Your notes need at least ${LIMITS.minChars} characters so there is something to quote.`,
   too_long: `That is more than ${LIMITS.maxChars.toLocaleString("en")} characters. Paste your strongest months first.`,
   visitor_limit: "You have written 5 reviews today, the daily limit. Try the sample year, or come back tomorrow.",
-  daily_limit: "Receipts has reached today's limit for everyone. Try the sample year, or come back tomorrow.",
+  daily_limit: "Rebuts has reached today's limit for everyone. Try the sample year, or come back tomorrow.",
   nothing_verified: "None of the claims could be matched to words in your notes, so nothing was kept. Add more detail, like what you did and what changed, then try again.",
   upstream: "The writing service did not answer. Your notes are still here. Try again in a minute.",
   unreadable: "The answer came back garbled. Your notes are still here. Try again.",
   no_gateway: "The writing service is not set up on this copy of the site. Try the sample year instead.",
-  network: "Could not reach Receipts. Check your connection, then try again.",
+  network: "Could not reach Rebuts. Check your connection, then try again.",
 };
 
 export function App() {
@@ -100,9 +100,11 @@ export function App() {
     <>
       <a className="skip" href={sharedId || other ? "#main" : "#work"}>{sharedId || other ? "Skip to content" : "Skip to your notes"}</a>
       <header className="wrap top">
-        <a className="brand" href="/" aria-label="Receipts, home">
+        <a className="brand" href="/">
           <span className="brand-mark" aria-hidden="true" />
-          Receipts
+          <span lang="ca">Rebuts</span>
+          <em className="gloss">receipts</em>
+          <span className="sr-only">, home</span>
         </a>
         <nav className="top-links" aria-label="Site">
           {sharedId || other ? <a className="link" href="/">Write your review</a> : <a className="link" href="#how">How it works</a>}
@@ -114,6 +116,7 @@ export function App() {
           <>
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
+            <p className="entry"><span lang="ca" className="entry-word">rebuts</span> <span className="muted">(ruh-BOOTS)</span> <span className="muted">Catalan, noun:</span> <em>receipts</em></p>
             <h1 id="hero-title" className="t-display">Your year, with receipts.</h1>
             <p className="t-lead">Paste your notes from this year. Get a self-review where every claim quotes your own words, so nothing is made up.</p>
             <div className="actions">
@@ -256,10 +259,10 @@ export function App() {
       </main>
 
       <footer className="wrap foot t-small">
-        <p>Receipts is free. Your notes are sent once to write your review, and we do not save them. Nothing is kept unless you choose to share.</p>
+        <p>Rebuts is free. Your notes are sent once to write your review, and we do not save them. Nothing is kept unless you choose to share.</p>
         <nav className="foot-links" aria-label="Footer">
           <a className="link" href="/privacy">Privacy</a>
-          <a className="link" href="https://github.com/Charliewonders/receipts" rel="noopener noreferrer">Source code</a>
+          <a className="link" href="https://github.com/Charliewonders/rebuts" rel="noopener noreferrer">Source code</a>
         </nav>
       </footer>
     </>

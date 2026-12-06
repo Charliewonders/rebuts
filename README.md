@@ -1,4 +1,6 @@
-# Receipts
+# Rebuts
+
+*rebuts* (Catalan, said "ruh-BOOTS"): receipts.
 
 **Your year, with receipts.** Paste your notes from this year. Get a self-review where every claim quotes your own words, so nothing is made up.
 
@@ -6,11 +8,11 @@ Built for [Netlify Unwrapped](https://www.netlify.com/unwrapped/), Track 2: work
 
 Live: [LIVE_URL, added after deploy]
 
-![Receipts: the sample year, notes highlighted beside the review](screenshots/sample-1280-dark.png)
+![Rebuts: the sample year, notes highlighted beside the review](screenshots/sample-1280-dark.png)
 
 ## Why it exists
 
-December is review season, and most people dread the self-review. They forget half of what they did, and AI writing tools make it worse: they fill gaps with confident, invented wins. Receipts does the opposite. Every claim must quote your own notes, and the server checks each quote before you see it.
+December is review season, and most people dread the self-review. They forget half of what they did, and AI writing tools make it worse: they fill gaps with confident, invented wins. Rebuts does the opposite. Every claim must quote your own notes, and the server checks each quote before you see it.
 
 ## How it works
 
@@ -48,7 +50,7 @@ AI Gateway is the core of the app, not a side feature. `netlify/lib/gateway.ts` 
 
 ## Keeping a free plan safe
 
-The Netlify Free plan has a fixed monthly credit pool for the whole team. Receipts is built so it cannot drain it:
+The Netlify Free plan has a fixed monthly credit pool for the whole team. Rebuts is built so it cannot drain it:
 
 - Each visitor can write 5 reviews a day, and the whole site has a daily cap (`RECEIPTS_DAILY_CAP`, default 120). A failed model call does not use up a try.
 - Input is capped at 20,000 characters and output at 2,000 tokens, on a small, fast model.

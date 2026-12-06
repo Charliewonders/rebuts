@@ -19,7 +19,7 @@ export function storyCards(r: Checked): Card[] {
   });
   if (r.growth.length) cards.push({ tone: "sheet", kicker: "Growth", title: "What I got better at", lines: r.growth });
   if (r.nextYear.length) cards.push({ tone: "sheet", kicker: "Next", title: "Next year", lines: r.nextYear });
-  cards.push({ tone: "ink", kicker: "Made with Receipts", title: `${r.kept} ${r.kept === 1 ? "claim" : "claims"}. Every one has a receipt.`, lines: [] });
+  cards.push({ tone: "ink", kicker: "Made with Rebuts", title: `${r.kept} ${r.kept === 1 ? "claim" : "claims"}. Every one has a receipt.`, lines: [] });
   return cards;
 }
 
@@ -40,7 +40,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 
 export async function cardImage(card: Card): Promise<Blob> {
   const W = 1080, H = 1350, P = 96;
-  await Promise.all([document.fonts.load(`700 96px ${SANS}`), document.fonts.load(`400 44px ${SANS}`), document.fonts.load(`400 40px ${SERIF}`)]);
+  await Promise.all([document.fonts.load(`700 96px ${SANS}`), document.fonts.load(`400 44px ${SANS}`), document.fonts.load(`400 40px ${SERIF}`), document.fonts.load(`italic 400 32px ${SERIF}`)]);
   const c = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = c.getContext("2d")!;
   const dark = card.tone === "ink";
@@ -82,6 +82,9 @@ export async function cardImage(card: Card): Promise<Blob> {
   ctx.restore();
   ctx.fillStyle = ink;
   ctx.font = `700 36px ${SANS}`;
-  ctx.fillText("Receipts", P + 36, H - P - 36);
+  ctx.fillText("Rebuts", P + 36, H - P - 36);
+  const bw = ctx.measureText("Rebuts ").width;
+  ctx.font = `italic 400 32px ${SERIF}`;
+  ctx.fillText("receipts", P + 36 + bw, H - P - 33);
   return new Promise((res) => c.toBlob((b) => res(b!), "image/png"));
 }

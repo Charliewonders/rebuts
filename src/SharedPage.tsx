@@ -15,7 +15,7 @@ export function SharedPage({ id }: { id: string }) {
   }, [id]);
 
   useEffect(() => {
-    if (state.kind === "ok") document.title = `${state.share.review.headline || "My year"} | Receipts`;
+    if (state.kind === "ok") document.title = `${state.share.review.headline || "My year"} | Rebuts`;
   }, [state]);
 
   return (
@@ -27,7 +27,7 @@ export function SharedPage({ id }: { id: string }) {
             <div className="review">
               <h1 className="t-title" id="shared-title">{state.kind === "deleted" ? "Link deleted" : "This review is not here"}</h1>
               <Status tone={state.kind === "error" ? "error" : "info"} icon={state.kind === "error" ? I.alert : I.info} live>
-                {state.kind === "deleted" ? "Your link no longer works for anyone." : state.kind === "gone" ? "The link has expired or its author deleted it. Shared reviews last 30 days." : "Could not reach Receipts. Check your connection, then reload."}
+                {state.kind === "deleted" ? "Your link no longer works for anyone." : state.kind === "gone" ? "The link has expired or its author deleted it. Shared reviews last 30 days." : "Could not reach Rebuts. Check your connection, then reload."}
               </Status>
               <div className="actions"><a className="btn btn-primary" href="/">Write your own review</a></div>
             </div>
