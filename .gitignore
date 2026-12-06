@@ -7,3 +7,7 @@ dist
 *.log
 .claude
 reports/
+
+# private planning notes, kept out of the public repo
+PLAN.md
+SUBMISSION.md
