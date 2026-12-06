@@ -230,3 +230,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .link-inline { color: var(--action); text-underline-offset: 3px; }
 .foot { display: grid; gap: var(--s3); }
 .foot-links { display: flex; gap: var(--s5); flex-wrap: wrap; }
+
+.review-form { display: grid; gap: var(--s5); }
+.stack-3 { display: grid; gap: var(--s3); }

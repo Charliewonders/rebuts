@@ -22,4 +22,4 @@ createServer(async (req, res) => {
   const out = path === "/api/review" ? await handleReview(request, deps) : path.startsWith("/api/share") ? await handleShare(request, deps) : new Response("not found", { status: 404 });
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
-}).listen(port, () => console.log(`Receipts API on http://localhost:${port} (fake model, memory storage)`));
+}).listen(port, () => console.log(`Rebuts API on http://localhost:${port} (fake model, memory storage)`));

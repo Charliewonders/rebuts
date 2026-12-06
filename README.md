@@ -48,6 +48,12 @@ AI Gateway is the core of the app, not a side feature. `netlify/lib/gateway.ts` 
 - A daily sweep deletes past counts, stale held reviews and expired shares.
 - The full plain-words policy is at `/privacy` (`src/Pages.tsx`).
 
+## Security and quality
+
+- Strict security headers on every page and API answer (`netlify/lib/security.ts`): a Content Security Policy that allows only this site (no inline code, no third parties), HSTS, no framing, no referrer, and a locked-down permissions policy. The build writes them to `dist/_headers`; the functions add them to their own answers.
+- Lighthouse on the production build: performance 94 to 100, accessibility 100, best practices 100, SEO 100 (phone and desktop).
+- `scripts/e2e.mjs` walks the whole app with the keyboard only (write, jump to a receipt, copy, story, share, delete) on the production build with the real headers. It also fails if anything is blocked or a focused control has no visible focus ring.
+
 ## Keeping a free plan safe
 
 The Netlify Free plan has a fixed monthly credit pool for the whole team. Rebuts is built so it cannot drain it:
@@ -63,12 +69,12 @@ Needs Node 24 or later.
 
 ```
 npm install
-npm test            # 37 unit tests
+npm test            # 41 unit tests
 npm run api         # local API on :8787 with a stand-in model, no credits used
 npm run dev         # app on http://localhost:5173
 ```
 
-`npm run build` makes the production build (Preact instead of React, so phones download about 18 KB of compressed script). `node --experimental-strip-types scripts/shots.mjs` photographs every screen at seven widths (320 to 1536 px) in light and dark and runs axe on each (needs Microsoft Edge).
+`npm run build` makes the production build (Preact instead of React, so phones download about 18 KB of compressed script). `node --experimental-strip-types scripts/shots.mjs` photographs every screen at seven widths (320 to 1536 px) in light and dark and runs axe on each (needs Microsoft Edge). `node --experimental-strip-types scripts/e2e.mjs` runs the keyboard-only test.
 
 ## Project map
 

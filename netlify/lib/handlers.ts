@@ -5,6 +5,7 @@ import { dailyCap, refundQuota, takeQuota } from "./quota.ts";
 import { deleteShare, hold, readShare, share } from "./shares.ts";
 import type { KV } from "./store.ts";
 import { dailySweep } from "./sweep.ts";
+import { API_CSP, securityHeaders } from "./security.ts";
 
 export type Deps = {
   kv: KV;
@@ -17,7 +18,7 @@ export type Deps = {
 export const MAX_BODY_BYTES = 64 * 1024;
 
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
-  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra } });
+  new Response(JSON.stringify(data), { status, headers: { ...securityHeaders(API_CSP), "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra } });
 const fail = (error: string, status: number) => json({ error }, status);
 
 // Browsers send Origin on cross-site POST and DELETE. Refuse other sites; allow tools with no Origin.
@@ -67,7 +68,7 @@ export async function handleShare(req: Request, d: Deps): Promise<Response> {
   if (req.method === "GET") {
     if (!id) return fail("not_found", 404);
     const s = await readShare(d.kv, id, now);
-    return s ? json(s, 200, { "cache-control": "public, max-age=60" }) : fail("not_found", 404);
+    return s ? json(s, 200) : fail("not_found", 404);
   }
   if (!sameOrigin(req)) return fail("origin", 403);
   const body = await readJson(req);

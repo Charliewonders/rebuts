@@ -172,7 +172,7 @@ export function App() {
                   </div>
                 </>
               ) : (
-                <form className="review-form" onSubmit={(e) => { e.preventDefault(); write(); }} style={{ display: "grid", gap: "var(--s5)" }}>
+                <form className="review-form" onSubmit={(e) => { e.preventDefault(); write(); }}>
                   <div className="field">
                     <label className="label" htmlFor="role">Your role <span className="optional">(optional)</span></label>
                     <input id="role" className="input" value={role} maxLength={120} onChange={(e) => setRole(e.target.value)} placeholder="For example: nurse, sales lead, backend developer" autoComplete="organization-title" />
@@ -226,7 +226,7 @@ export function App() {
 
               {done && (
                 <article className="review" aria-labelledby="review-title">
-                  <div style={{ display: "grid", gap: "var(--s3)" }}>
+                  <div className="stack-3">
                     <p className="t-small muted">{done.sample ? "Sample year: a made-up product designer" : "Your self-review"}</p>
                     <h2 id="review-title" className="t-title" ref={reviewHead} tabIndex={-1}>{done.review.headline || "My year"}</h2>
                     <Status tone="ok" icon={I.ok}>
