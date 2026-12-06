@@ -12,5 +12,5 @@
     "isolatedModules": true,
     "types": ["node"]
   },
-  "include": ["src", "netlify"]
+  "include": ["src", "netlify", "scripts"]
 }
