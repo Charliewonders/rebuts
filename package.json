@@ -7,7 +7,10 @@
   "scripts": {
     "test": "node --test --experimental-strip-types netlify/lib/*.test.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "api": "node --experimental-strip-types scripts/dev-server.ts"
+    "api": "node --experimental-strip-types scripts/dev-server.ts",
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

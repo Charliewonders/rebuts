@@ -16,7 +16,8 @@ createServer(async (req, res) => {
   const headers = new Headers(Object.entries(req.headers).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : [])) as [string, string][]);
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks);
   const request = new Request(url, { method: req.method, headers, body });
-  const deps = { kv, env, ip: req.socket.remoteAddress ?? "local", fetchFn: fakeModelFetch };
+  const deps = { kv, env, // RECEIPTS_NO_VISITOR_LIMIT=1 (screenshot runs only) gives every request its own visitor.
+  ip: process.env.RECEIPTS_NO_VISITOR_LIMIT === "1" ? crypto.randomUUID() : (req.socket.remoteAddress ?? "local"), fetchFn: fakeModelFetch };
   const path = new URL(url).pathname;
   const out = path === "/api/review" ? await handleReview(request, deps) : path.startsWith("/api/share") ? await handleShare(request, deps) : new Response("not found", { status: 404 });
   res.writeHead(out.status, Object.fromEntries(out.headers));
