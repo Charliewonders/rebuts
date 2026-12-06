@@ -17,4 +17,5 @@ export const gatewayEnv = () => ({
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
   ANTHROPIC_BASE_URL: process.env.ANTHROPIC_BASE_URL,
   RECEIPTS_DAILY_CAP: process.env.RECEIPTS_DAILY_CAP,
+  RECEIPTS_TOTAL_CAP: process.env.RECEIPTS_TOTAL_CAP,
 });

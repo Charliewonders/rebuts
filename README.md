@@ -58,7 +58,7 @@ AI Gateway is the core of the app, not a side feature. `netlify/lib/gateway.ts` 
 
 The Netlify Free plan has a fixed monthly credit pool for the whole team. Rebuts is built so it cannot drain it:
 
-- Each visitor can write 5 reviews a day, and the whole site has a daily cap (`RECEIPTS_DAILY_CAP`, default 120). A failed model call does not use up a try.
+- Each visitor can write 5 reviews a day, the whole site has a daily cap (`RECEIPTS_DAILY_CAP`, default 20), and a lifetime budget (`RECEIPTS_TOTAL_CAP`, default 150 reviews) puts a hard ceiling on what the site can ever spend. Setting the daily cap to 0 switches the AI off at once; the sample year keeps working. A failed model call does not use up a try.
 - Input is capped at 20,000 characters and output at 2,000 tokens, on a small, fast model.
 - **Try a sample year** shows the full experience with no AI call at all.
 - No Netlify Database (its compute billing would be the riskiest line on a free plan). Netlify Blobs holds the small amount of data we keep.

@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handleReview, handleShare, type Deps } from "./handlers.ts";
 import { memoryKV } from "./store.ts";
-import { PER_VISITOR_PER_DAY, dailyCap, takeQuota } from "./quota.ts";
+import { PER_VISITOR_PER_DAY, dailyCap, refundQuota, takeQuota, totalCap } from "./quota.ts";
+import { dailySweep } from "./sweep.ts";
 import { HOLD_MS, SHARE_MS } from "./shares.ts";
 
 const notes = "In April I rebuilt the support inbox rules. First replies now go out within two hours instead of a day. ".repeat(3);
@@ -54,9 +55,10 @@ test("quota: global daily cap applies to everyone and resets next day", async ()
 });
 
 test("quota: cap env falls back safely", () => {
-  assert.equal(dailyCap(undefined), 120);
-  assert.equal(dailyCap("abc"), 120);
-  assert.equal(dailyCap("-5"), 120);
+  assert.equal(dailyCap(undefined), 20);
+  assert.equal(dailyCap("abc"), 20);
+  assert.equal(dailyCap("-5"), 20);
+  assert.equal(dailyCap("0"), 0);
   assert.equal(dailyCap("40"), 40);
 });
 
@@ -114,4 +116,17 @@ test("share: expires after 30 days", async () => {
 
 test("share: refuses other sites", async () => {
   assert.equal((await handleShare(post("/api/share", { heldId: "x" }, { origin: "https://evil.test" }), deps())).status, 403);
+});
+
+test("a lifetime budget caps the site's credit use, survives the daily sweep, and refunds failures", async () => {
+  const kv = memoryKV();
+  const d1 = new Date("2026-12-10T10:00:00Z"), d2 = new Date("2026-12-11T10:00:00Z");
+  assert.equal(totalCap(undefined), 150);
+  assert.equal((await takeQuota(kv, "a", d1, 20, 2)).ok, true);
+  assert.equal((await takeQuota(kv, "b", d1, 20, 2)).ok, true);
+  assert.deepEqual(await takeQuota(kv, "c", d1, 20, 2), { ok: false, reason: "budget_spent" });
+  await dailySweep(kv, d2.getTime());
+  assert.deepEqual(await takeQuota(kv, "d", d2, 20, 2), { ok: false, reason: "budget_spent" });
+  await refundQuota(kv, "b", d1);
+  assert.equal((await takeQuota(kv, "e", d2, 20, 2)).ok, true);
 });

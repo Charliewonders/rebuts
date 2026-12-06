@@ -6,7 +6,7 @@ import { memoryKV } from "../netlify/lib/store.ts";
 import { fakeModelFetch } from "./fake-model.ts";
 
 const kv = memoryKV();
-const env = { ANTHROPIC_API_KEY: "local", ANTHROPIC_BASE_URL: "http://fake.local", RECEIPTS_DAILY_CAP: process.env.RECEIPTS_DAILY_CAP ?? "1000" };
+const env = { ANTHROPIC_API_KEY: "local", ANTHROPIC_BASE_URL: "http://fake.local", RECEIPTS_DAILY_CAP: process.env.RECEIPTS_DAILY_CAP ?? "1000", RECEIPTS_TOTAL_CAP: process.env.RECEIPTS_TOTAL_CAP ?? "100000" };
 const port = Number(process.env.PORT ?? 8787);
 
 createServer(async (req, res) => {

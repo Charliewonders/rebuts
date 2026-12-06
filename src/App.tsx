@@ -20,6 +20,7 @@ const ERRORS: Record<string, string> = {
   too_long: `That is more than ${LIMITS.maxChars.toLocaleString("en")} characters. Paste your strongest months first.`,
   visitor_limit: "You have written 5 reviews today, the daily limit. Try the sample year, or come back tomorrow.",
   daily_limit: "Rebuts has reached today's limit for everyone. Try the sample year, or come back tomorrow.",
+  budget_spent: "Rebuts has written all the reviews it can for now. The sample year still shows how it works.",
   nothing_verified: "None of the claims could be matched to words in your notes, so nothing was kept. Add more detail, like what you did and what changed, then try again.",
   upstream: "The writing service did not answer. Your notes are still here. Try again in a minute.",
   unreadable: "The answer came back garbled. Your notes are still here. Try again.",
