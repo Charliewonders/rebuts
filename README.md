@@ -6,7 +6,7 @@
 
 Built for [Netlify Unwrapped](https://www.netlify.com/unwrapped/), Track 2: work tools or year in review. Featured primitive: **Netlify AI Gateway**.
 
-Live: [LIVE_URL, added after deploy]
+Live: **https://rebuts.netlify.app**
 
 ![Rebuts: the sample year, notes highlighted beside the review](screenshots/sample-1280-dark.png)
 
