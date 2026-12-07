@@ -23,7 +23,10 @@ test("sends model, limits and key to the gateway's messages endpoint", async () 
   assert.equal(s.url, "https://gateway.test/v1/messages");
   const body = JSON.parse(String(s.init.body));
   assert.equal(body.model, "claude-haiku-5-5");
-  assert.equal(body.max_tokens, 2000);
+  assert.equal(body.max_tokens, 8000);
+  assert.equal(body.output_config.effort, "low");
+  assert.equal(body.output_config.format.type, "json_schema");
+  assert.deepEqual(body.output_config.format.schema.required, ["headline", "themes", "growth", "nextYear"]);
   assert.ok(body.messages[0].content.includes("My role: Designer"));
 });
 
@@ -44,4 +47,12 @@ test("verified review comes back with counts", async () => {
 test("a review with no real receipts is refused", async () => {
   const json = JSON.stringify({ headline: "x", themes: [{ title: "y", wins: [{ claim: "z", impact: "", receipts: ["never said this at all"] }] }] });
   assert.deepEqual(await writeReview(notes, "", env, reply(json)), { ok: false, error: "nothing_verified" });
+});
+
+test("a cut-off or declined answer is never used", async () => {
+  const good = JSON.stringify({ headline: "x", themes: [{ title: "y", wins: [{ claim: "I shipped it.", impact: "", receipts: ["Sign-ups that finished setup went from 41% to 63%"] }] }], growth: [], nextYear: [] });
+  for (const stop of ["max_tokens", "refusal"]) {
+    const f = (async () => new Response(JSON.stringify({ content: [{ type: "text", text: good }], stop_reason: stop }))) as unknown as typeof fetch;
+    assert.deepEqual(await writeReview(notes, "", env, f), { ok: false, error: "unreadable" });
+  }
 });

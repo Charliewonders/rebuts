@@ -8,7 +8,9 @@ export const LIMITS = {
   maxThemes: 6,
   maxWinsPerTheme: 6,
   maxQuoteChars: 300,
-  maxOutputTokens: 2_000,
+  // Room for the model's thinking plus the JSON. Haiku 5.5 thinks by default, and thinking counts toward
+  // this cap: 2,000 cut answers off mid-JSON. 8,000 output tokens on Haiku cost under half a US cent.
+  maxOutputTokens: 8_000,
 } as const;
 
 export const MODEL = "claude-haiku-5-5";
@@ -31,6 +33,38 @@ export function checkInput(text: string): InputProblem | null {
   if (t.length > LIMITS.maxChars) return "too_long";
   return null;
 }
+
+/** JSON schema for structured outputs: the API guarantees the reply parses and has this shape. */
+export const REVIEW_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["headline", "themes", "growth", "nextYear"],
+  properties: {
+    headline: { type: "string" },
+    themes: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["title", "wins"],
+        properties: {
+          title: { type: "string" },
+          wins: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["claim", "impact", "receipts"],
+              properties: { claim: { type: "string" }, impact: { type: "string" }, receipts: { type: "array", items: { type: "string" } } },
+            },
+          },
+        },
+      },
+    },
+    growth: { type: "array", items: { type: "string" } },
+    nextYear: { type: "array", items: { type: "string" } },
+  },
+} as const;
 
 export function systemPrompt(): string {
   return [

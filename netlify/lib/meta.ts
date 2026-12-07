@@ -7,7 +7,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export function shareMeta(share: PublicShare): { title: string; description: string } {
   const r = share.review;
   const themes = r.themes.map((t) => t.title).slice(0, 3).join(", ");
-  const title = `${(r.headline || "My year").slice(0, 110)} | Receipts`;
+  const title = `${(r.headline || "My year").slice(0, 110)} | Rebuts`;
   const description = `${r.kept} ${r.kept === 1 ? "claim" : "claims"}, each backed by the author's own notes.${themes ? ` ${themes}.` : ""}`.slice(0, 200);
   return { title, description };
 }
