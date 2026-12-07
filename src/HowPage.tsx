@@ -70,7 +70,7 @@ export function HowPage() {
           <p>No accounts, cookies, ads or tracking. Notes are never stored. Share links leave out your quotes unless you choose to include them. <a className="link-inline" href="/privacy">Read the privacy page</a>.</p>
 
           <h2 className="t-body strong">Built with</h2>
-          <p>Netlify Functions, Netlify Blobs, Netlify AI Gateway and Claude Haiku 5.5, with Vite and Preact. Fonts: Bricolage Grotesque and Literata. The <a className="link-inline" href="https://github.com/Charliewonders/rebuts" rel="noopener noreferrer">source code</a> is open.</p>
+          <p>Netlify Functions, Netlify Blobs, Netlify AI Gateway and Claude Haiku 5.5, with Vite and Preact. Fonts: Big Shoulders Display and Figtree. The <a className="link-inline" href="https://github.com/Charliewonders/rebuts" rel="noopener noreferrer">source code</a> is open.</p>
         </article>
       </div>
     </section>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Checked } from "../netlify/lib/receipts.ts";
 import { cardImage, storyCards } from "./story.ts";
 import { I, Icon, Status } from "./ui.tsx";
+import { Stamp } from "./Roll.tsx";
 
 /** "See your year as a story": a modal with one card at a time, arrow keys or buttons, and image save. */
 export function StoryButton({ review }: { review: Checked }) {
@@ -41,12 +42,23 @@ export function StoryButton({ review }: { review: Checked }) {
               <Icon d={I.close} />
             </button>
           </div>
-          <figure className={`card card-${card.tone}`} aria-roledescription="card" aria-label={`Card ${i + 1} of ${cards.length}`}>
-            <p className="card-kicker">{card.kicker}</p>
-            <p className="card-title">{card.title}</p>
-            {card.lines.length > 0 && <ul className="card-lines">{card.lines.map((l, k) => <li key={k}>{l}</li>)}</ul>}
-            {card.quote && <p className="card-quote">{card.quote}</p>}
-            <p className="card-brand"><span className="brand-mark" aria-hidden="true" /><span lang="ca">Rebuts</span> <em className="gloss">receipts</em></p>
+          <figure className={`card card-${card.kind}`} aria-roledescription="card" aria-label={`Card ${i + 1} of ${cards.length}`}>
+            <div className="card-paper">
+              <p className="card-kicker">{card.kicker}</p>
+              {card.kind === "theme" && <p className="card-count"><span className={`swatch m${card.mark}`} aria-hidden="true" /> <span aria-hidden="true">&times;{card.count}</span><span className="sr-only">{card.count === 1 ? "1 quote" : `${card.count} quotes`}</span></p>}
+              <p className="card-title">{card.title}</p>
+              {(card.kind === "theme" || card.kind === "list") && card.lines.length > 0 && <ul className="card-lines">{card.lines.map((l, k) => <li key={k}>{l}</li>)}</ul>}
+              {card.kind === "theme" && card.quote && <p className="card-quote"><span className={`m${card.mark}`}>{card.quote}</span></p>}
+              {card.kind === "total" && (
+                <div>
+                  <p className="card-total"><span>Claims</span><span>{card.claims}</span></p>
+                  <p className="card-total"><span>Receipts</span><span>{card.receipts}</span></p>
+                  <p className="card-total"><span>Made up</span><span className="zero">0</span></p>
+                </div>
+              )}
+              {card.kind === "total" && <Stamp className="card-stamp" />}
+              <p className="card-brand"><span lang="ca">Rebuts</span> <em className="gloss">receipts</em></p>
+            </div>
           </figure>
           <div className="story-nav">
             <button className="btn btn-secondary btn-icon" type="button" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous card"><Icon d={I.prev} /></button>

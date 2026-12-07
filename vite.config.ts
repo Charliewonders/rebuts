@@ -9,7 +9,7 @@ const preloadFonts = {
   name: "preload-fonts",
   apply: "build" as const,
   transformIndexHtml: { order: "post" as const, handler(_html: string, ctx: { bundle?: Record<string, unknown> }) {
-    const files = Object.keys(ctx.bundle ?? {}).filter((f) => /(literata|bricolage-grotesque)-latin-wght-normal.*\.woff2$/.test(f));
+    const files = Object.keys(ctx.bundle ?? {}).filter((f) => /(big-shoulders-display|figtree)-latin-wght-normal.*\.woff2$/.test(f));
     return files.map((f) => ({ tag: "link", attrs: { rel: "preload", href: `/${f}`, as: "font", type: "font/woff2", crossorigin: "" }, injectTo: "head" as const }));
   } },
 };

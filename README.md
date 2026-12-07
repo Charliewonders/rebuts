@@ -93,7 +93,7 @@ npm run dev         # app on http://localhost:5173
 
 ## Built with
 
-Vite, React (Preact in production), Netlify Functions, Netlify Blobs, Netlify AI Gateway. Fonts: Bricolage Grotesque and Literata (SIL Open Font License), self-hosted.
+Vite, React (Preact in production), Netlify Functions, Netlify Blobs, Netlify AI Gateway. Fonts: Big Shoulders Display and Figtree (SIL Open Font License), self-hosted.
 
 ## Licence
 

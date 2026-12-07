@@ -1,31 +1,39 @@
-// "Your year" story: a short set of cards made from a review, and a canvas renderer that saves any
-// card as a 1080 x 1350 image (the portrait size most social apps show uncropped).
+// "Your year" story: a short set of receipt slips made from a review, and a canvas renderer that saves
+// any slip as a 1080 x 1350 image (the portrait size most social apps show uncropped).
+// The last slip is the one people share: claims, receipts, and "made up: 0" under a CHECKED stamp.
 import type { Checked } from "../netlify/lib/receipts.ts";
 
-export type Tone = "ink" | "sheet" | `m${number}`;
-export type Card = { tone: Tone; kicker: string; title: string; lines: string[]; quote?: string };
+export type Card =
+  | { kind: "cover"; kicker: string; title: string }
+  | { kind: "theme"; kicker: string; title: string; mark: number; count: number; lines: string[]; quote?: string }
+  | { kind: "list"; kicker: string; title: string; lines: string[] }
+  | { kind: "total"; kicker: string; title: string; claims: number; receipts: number };
 
 export function storyCards(r: Checked): Card[] {
-  const cards: Card[] = [{ tone: "ink", kicker: "My year, with receipts", title: r.headline || "My year", lines: [] }];
+  const receipts = r.themes.reduce((n, t) => n + t.wins.reduce((k, w) => k + w.receipts.length, 0), 0);
+  const cards: Card[] = [{ kind: "cover", kicker: "My year, with receipts", title: r.headline || "My year" }];
   r.themes.forEach((t, i) => {
     const top = t.wins[0];
     cards.push({
-      tone: `m${i % 6}`,
+      kind: "theme",
       kicker: t.wins.length === 1 ? "1 win" : `${t.wins.length} wins`,
       title: t.title,
+      mark: i % 6,
+      count: t.wins.reduce((k, w) => k + w.receipts.length, 0),
       lines: top ? [top.claim, ...(t.wins[1] ? [t.wins[1].claim] : [])] : [],
       quote: top?.receipts[0],
     });
   });
-  if (r.growth.length) cards.push({ tone: "sheet", kicker: "Growth", title: "What I got better at", lines: r.growth });
-  if (r.nextYear.length) cards.push({ tone: "sheet", kicker: "Next", title: "Next year", lines: r.nextYear });
-  cards.push({ tone: "ink", kicker: "Made with Rebuts", title: `${r.kept} ${r.kept === 1 ? "claim" : "claims"}. Every one has a receipt.`, lines: [] });
+  if (r.growth.length) cards.push({ kind: "list", kicker: "Growth", title: "What I got better at", lines: r.growth });
+  if (r.nextYear.length) cards.push({ kind: "list", kicker: "Next", title: "Next year", lines: r.nextYear });
+  cards.push({ kind: "total", kicker: "Made with Rebuts", title: `${r.kept} ${r.kept === 1 ? "claim" : "claims"}. Every one has a receipt.`, claims: r.kept, receipts });
   return cards;
 }
 
-const COLORS: Record<string, string> = { ink: "#172033", sheet: "#f8fafc", m0: "#ffe45c", m1: "#a7f0c4", m2: "#ffc2dd", m3: "#bfdbfe", m4: "#ffd3a8", m5: "#ddd3ff" };
-const SANS = '"Bricolage Grotesque Variable", system-ui, sans-serif';
-const SERIF = '"Literata Variable", Georgia, serif';
+const PAGE = "#e9e7e1", PAPER = "#f7f6f2", INK = "#1c1c1f", SOFT = "#4a4a50", STAMP = "#b3261e", FADED = "#5e62a0";
+const MARKS = ["#ffe066", "#aeeec8", "#ffc6de", "#c4dcfb", "#ffd4ab", "#dcd4fb"];
+const DISP = '"Big Shoulders Display Variable", "Arial Narrow", sans-serif';
+const TEXT = '"Figtree Variable", system-ui, sans-serif';
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
   const out: string[] = [];
@@ -38,53 +46,105 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
   return out;
 }
 
+/** Paper with a torn bottom edge, inset on the grey page. */
+function paper(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  const teeth = 20, tw = w / teeth, th = 26;
+  ctx.fillStyle = PAPER;
+  ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h);
+  for (let i = teeth; i > 0; i--) { ctx.lineTo(x + (i - 0.5) * tw, y + h + th); ctx.lineTo(x + (i - 1) * tw, y + h); }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function stamp(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-8 * Math.PI / 180);
+  ctx.strokeStyle = STAMP; ctx.fillStyle = STAMP;
+  ctx.lineWidth = 7; ctx.beginPath(); ctx.roundRect(-190, -76, 380, 152, 20); ctx.stroke();
+  ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-172, -58, 344, 116, 10); ctx.stroke();
+  ctx.font = `700 84px ${DISP}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("CHECKED", 0, 4);
+  ctx.restore();
+}
+
 export async function cardImage(card: Card): Promise<Blob> {
-  const W = 1080, H = 1350, P = 96;
-  await Promise.all([document.fonts.load(`700 96px ${SANS}`), document.fonts.load(`400 44px ${SANS}`), document.fonts.load(`400 40px ${SERIF}`), document.fonts.load(`italic 400 32px ${SERIF}`)]);
+  const W = 1080, H = 1350, M = 72, P = 72;
+  await Promise.all([document.fonts.load(`700 120px ${DISP}`), document.fonts.load(`400 44px ${TEXT}`), document.fonts.load(`700 32px ${TEXT}`), document.fonts.load(`italic 400 30px ${TEXT}`)]);
   const c = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = c.getContext("2d")!;
-  const dark = card.tone === "ink";
-  const ink = dark ? "#f8fafc" : "#172033";
-  ctx.fillStyle = COLORS[card.tone] ?? COLORS.sheet;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = PAGE; ctx.fillRect(0, 0, W, H);
+  const px = M, py = M, pw = W - 2 * M, ph = H - 2 * M - 30;
+  paper(ctx, px, py, pw, ph);
+  const L = px + P, R = px + pw - P, width = R - L;
   ctx.textBaseline = "top";
-  let y = P;
-  ctx.fillStyle = ink;
-  ctx.font = `700 36px ${SANS}`;
-  ctx.fillText(card.kicker, P, y);
-  y += 96;
-  let size = 104;
-  ctx.font = `700 ${size}px ${SANS}`;
-  let lines = wrap(ctx, card.title, W - 2 * P);
-  while (lines.length > 5 && size > 64) { size -= 8; ctx.font = `700 ${size}px ${SANS}`; lines = wrap(ctx, card.title, W - 2 * P); }
-  for (const l of lines) { ctx.fillText(l, P, y); y += size * 1.02; }
-  y += 48;
-  ctx.font = `400 44px ${SANS}`;
-  for (const item of card.lines) {
-    for (const l of wrap(ctx, item, W - 2 * P)) { if (y > H - 360) break; ctx.fillText(l, P, y); y += 60; }
-    y += 24;
+  let y = py + P;
+
+  ctx.fillStyle = SOFT; ctx.font = `700 30px ${TEXT}`;
+  ctx.letterSpacing = "3px";
+  ctx.fillText(card.kicker.toUpperCase(), L, y);
+  ctx.letterSpacing = "0px";
+  y += 72;
+
+  const title = (size: number, max: number) => {
+    let s = size;
+    ctx.font = `700 ${s}px ${DISP}`;
+    let lines = wrap(ctx, card.title.toUpperCase(), width);
+    while (lines.length > max && s > 72) { s -= 8; ctx.font = `700 ${s}px ${DISP}`; lines = wrap(ctx, card.title.toUpperCase(), width); }
+    ctx.fillStyle = INK;
+    for (const l of lines) { ctx.fillText(l, L, y); y += s * 0.92; }
+  };
+
+  if (card.kind === "cover") {
+    // Bottom-aligned above the brand: shrink until the headline fits the space under the kicker.
+    const room = py + ph - P - 40 - 72 - y;
+    let s = 168, lines: string[] = [];
+    for (; s >= 64; s -= 8) { ctx.font = `700 ${s}px ${DISP}`; lines = wrap(ctx, card.title.toUpperCase(), width); if (lines.length * s * 0.92 <= room) break; }
+    y = py + ph - P - 40 - 56 - lines.length * s * 0.92;
+    ctx.fillStyle = INK;
+    for (const l of lines) { ctx.fillText(l, L, y); y += s * 0.92; }
+  } else if (card.kind === "total") {
+    title(96, 3);
+    y += 56;
+    ctx.font = `700 92px ${DISP}`;
+    const rows: [string, string, string][] = [["CLAIMS", String(card.claims), INK], ["RECEIPTS", String(card.receipts), INK], ["MADE UP", "0", STAMP]];
+    for (const [k, v, col] of rows) {
+      ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.fillText(k, L, y);
+      ctx.fillStyle = col; ctx.textAlign = "right"; ctx.fillText(v, R, y);
+      y += 100;
+    }
+    ctx.textAlign = "left";
+    stamp(ctx, W / 2, y + 110);
+  } else {
+    if (card.kind === "theme") {
+      ctx.fillStyle = MARKS[card.mark]; ctx.beginPath(); ctx.roundRect(L, y + 18, 36, 36, 6); ctx.fill();
+      ctx.fillStyle = STAMP; ctx.font = `700 72px ${DISP}`; ctx.textAlign = "right";
+      ctx.fillText(`×${card.count}`, R, y); ctx.textAlign = "left";
+      y += 96;
+    }
+    title(120, 4);
+    y += 40;
+    ctx.font = `400 44px ${TEXT}`; ctx.fillStyle = INK;
+    for (const item of card.lines) {
+      for (const l of wrap(ctx, item, width)) { if (y > py + ph - 380) break; ctx.fillText(l, L, y); y += 60; }
+      y += 24;
+    }
+    if (card.kind === "theme" && card.quote && y < py + ph - 300) {
+      ctx.font = `400 36px ${TEXT}`;
+      const q = wrap(ctx, card.quote, width - 40).slice(0, 4);
+      ctx.fillStyle = FADED; ctx.fillRect(L, y, 6, q.length * 54);
+      for (const l of q) {
+        ctx.fillStyle = MARKS[card.mark]; ctx.fillRect(L + 28, y + 2, ctx.measureText(l).width + 12, 48);
+        ctx.fillStyle = INK; ctx.fillText(l, L + 34, y + 6); y += 54;
+      }
+    }
   }
-  if (card.quote && y < H - 300) {
-    ctx.font = `400 40px ${SERIF}`;
-    const q = wrap(ctx, card.quote, W - 2 * P - 32).slice(0, 4);
-    ctx.fillStyle = dark ? "#ffe45c" : "rgba(255,255,255,0.75)";
-    ctx.fillRect(P, y, W - 2 * P, q.length * 58 + 40);
-    ctx.fillStyle = "#172033";
-    let qy = y + 20;
-    for (const l of q) { ctx.fillText(l, P + 16, qy); qy += 58; }
-  }
-  // brand mark, bottom left
-  ctx.save();
-  ctx.translate(P, H - P - 36);
-  ctx.transform(1, 0, -0.2, 1, 0, 0);
-  ctx.fillStyle = card.tone === "m0" ? "#172033" : "#ffe45c";
-  ctx.fillRect(0, 0, 20, 36);
-  ctx.restore();
-  ctx.fillStyle = ink;
-  ctx.font = `700 36px ${SANS}`;
-  ctx.fillText("Rebuts", P + 36, H - P - 36);
-  const bw = ctx.measureText("Rebuts ").width;
-  ctx.font = `italic 400 32px ${SERIF}`;
-  ctx.fillText("receipts", P + 36 + bw, H - P - 33);
+
+  // brand, bottom of the slip
+  const by = py + ph - P - 40;
+  ctx.fillStyle = INK; ctx.font = `700 48px ${DISP}`; ctx.fillText("REBUTS", L, by);
+  const bw = ctx.measureText("REBUTS ").width;
+  ctx.fillStyle = SOFT; ctx.font = `italic 400 30px ${TEXT}`; ctx.fillText("receipts", L + bw, by + 14);
   return new Promise((res) => c.toBlob((b) => res(b!), "image/png"));
 }

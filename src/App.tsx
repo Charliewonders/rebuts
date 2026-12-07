@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LIMITS, toMarkdown, verifyReceipts, type Checked } from "../netlify/lib/receipts.ts";
 import { marksFor, segments } from "./highlight.ts";
 import { SAMPLE_NOTES, SAMPLE_REVIEW, SAMPLE_ROLE } from "./sample.ts";
-import { I, Icon, Status, plural, receiptTotal } from "./ui.tsx";
+import { I, Icon, Status, plural, receiptTotal, shortDate } from "./ui.tsx";
+import { MonthStrip, ReceiptMark, Totals } from "./Roll.tsx";
+import { yearShape } from "./months.ts";
 import { ReviewBody, markId, winId } from "./ReviewBody.tsx";
 import { ShareBox } from "./ShareBox.tsx";
 import { StoryButton } from "./Story.tsx";
@@ -68,6 +70,7 @@ export function App() {
 
   const done = phase.kind === "done" ? phase : null;
   const marks = useMemo(() => (done ? marksFor(done.notes, done.review.themes) : []), [done]);
+  const shape = useMemo(() => (done ? yearShape(done.notes, marks) : null), [done, marks]);
 
   function jumpTo(id: string, key: string) {
     setActive(key);
@@ -103,8 +106,8 @@ export function App() {
       <a className="skip" href={sharedId || other ? "#main" : "#work"}>{sharedId || other ? "Skip to content" : "Skip to your notes"}</a>
       <header className="wrap top">
         <a className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true" />
-          <span lang="ca">Rebuts</span>
+          <ReceiptMark />
+          <span lang="ca" className="brand-word">Rebuts</span>
           <em className="gloss">receipts</em>
           <span className="sr-only">, home</span>
         </a>
@@ -119,22 +122,14 @@ export function App() {
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="entry"><span lang="ca" className="entry-word">rebuts</span> <span className="muted">(ruh-BOOTS)</span> <span className="muted">Catalan, noun:</span> <em>receipts</em></p>
-            <h1 id="hero-title" className="t-display">Your year, with receipts.</h1>
-            <p className="t-lead">Paste your notes from this year. Get a self-review where every claim quotes your own words, so nothing is made up.</p>
+            <h1 id="hero-title" className="t-display">Your year, <em>with receipts.</em></h1>
+            <p className="t-lead">Paste your notes from this year. Get a self-review where every claim quotes your own words.</p>
             <div className="actions">
               <a className="btn btn-primary" href="#work">Start with my notes</a>
               <button className="btn btn-secondary" type="button" onClick={() => { sample(); document.getElementById("work")?.scrollIntoView(); }}>Try a sample year</button>
             </div>
           </div>
-          <figure className="specimen" aria-label="Example: a line from your notes becomes a claim with a receipt">
-            <p className="specimen-notes">
-              March: new booking flow shipped. <span className="sweep">Drop-off on the dates screen went from 33% to 12%</span> in the first month.
-            </p>
-            <div className="specimen-claim">
-              <p>I redesigned the booking dates screen.</p>
-              <Status tone="ok" icon={I.ok}>Receipt found in your notes</Status>
-            </div>
-          </figure>
+          <HeroRoll />
         </section>
 
         <section className="band" id="work" aria-label="Your notes and your review" tabIndex={-1}>
@@ -212,14 +207,14 @@ export function App() {
               {phase.kind === "compose" && <How />}
 
               {phase.kind === "working" && (
-                <div className="review" id="how">
+                <div className="how">
                   <h2 className="t-title">Your review</h2>
                   <Status tone="info" icon={I.spin} live>Finding your wins and checking every quote against your notes. This takes about 10 seconds.</Status>
                 </div>
               )}
 
               {phase.kind === "error" && (
-                <div className="review" ref={errorRef} tabIndex={-1}>
+                <div className="how" ref={errorRef} tabIndex={-1}>
                   <h2 className="t-title">Your review</h2>
                   <Status tone="error" icon={I.alert} live>{ERRORS[phase.code] ?? ERRORS.upstream}</Status>
                   <How compact />
@@ -228,29 +223,36 @@ export function App() {
 
               {done && (
                 <article className="review" aria-labelledby="review-title">
-                  <div className="stack-3">
-                    <p className="t-small muted">{done.sample ? "Sample year: a made-up product designer" : "Your self-review"}</p>
-                    <h2 id="review-title" className="t-title" ref={reviewHead} tabIndex={-1}>{done.review.headline || "My year"}</h2>
-                    <Status tone="ok" icon={I.ok}>
-                      {plural(done.review.kept, "claim", "claims")}, backed by {plural(receiptCount, "quote", "quotes")} from your notes
-                    </Status>
+                  <div className="roll">
+                    <div className="roll-head">
+                      <p className="roll-shop" lang="ca">Rebuts</p>
+                      <p className="t-small muted">{done.sample ? "Sample year: a made-up product designer" : [role.trim() || "Self-review", shortDate(Date.now())].join(", ")}</p>
+                      <h2 id="review-title" className="t-title" ref={reviewHead} tabIndex={-1}>{done.review.headline || "My year"}</h2>
+                      <Status tone="ok" icon={I.ok}>
+                        {plural(done.review.kept, "claim", "claims")}, backed by {plural(receiptCount, "quote", "quotes")} from your notes
+                      </Status>
+                    </div>
+                    {shape && <MonthStrip shape={shape} review={done.review} onJump={(t, w) => jumpTo(winId(t, w), winId(t, w))} />}
+                    <ReviewBody review={done.review} active={active} onReceipt={(id) => jumpTo(id, id)} />
+                    <Totals claims={done.review.kept} receipts={receiptCount} />
+                    <p className="t-small muted roll-foot">Each claim here quotes your notes. Keep this receipt.</p>
+                  </div>
+
+                  <div className="after-roll">
                     {done.review.dropped > 0 && (
                       <Status tone="info" icon={I.info}>
-                        {done.review.dropped} {done.review.dropped === 1 ? "claim was" : "claims were"} left out: no matching words in your notes.
+                        We left out {done.review.dropped} {done.review.dropped === 1 ? "claim" : "claims"} the AI wrote but your notes did not back up.
                       </Status>
                     )}
+                    <div className="actions">
+                      <button className="btn btn-primary" type="button" onClick={copy}><Icon d={I.copy} />Copy review</button>
+                      <button className="btn btn-secondary" type="button" onClick={download}><Icon d={I.down} />Download as text</button>
+                      <StoryButton review={done.review} />
+                    </div>
+                    {copied && <Status tone="ok" icon={I.ok} live>Copied. Paste it into your review form.</Status>}
+                    {done.left !== undefined && <p className="hint">You can write {done.left} more {done.left === 1 ? "review" : "reviews"} today.</p>}
+                    <ShareBox heldId={done.heldId} />
                   </div>
-
-                  <ReviewBody review={done.review} active={active} onReceipt={(id) => jumpTo(id, id)} />
-
-                  <div className="actions">
-                    <button className="btn btn-primary" type="button" onClick={copy}><Icon d={I.copy} />Copy review</button>
-                    <button className="btn btn-secondary" type="button" onClick={download}><Icon d={I.down} />Download as text</button>
-                    <StoryButton review={done.review} />
-                  </div>
-                  {copied && <Status tone="ok" icon={I.ok} live>Copied. Paste it into your review form.</Status>}
-                  {done.left !== undefined && <p className="hint">You can write {done.left} more {done.left === 1 ? "review" : "reviews"} today.</p>}
-                  <ShareBox heldId={done.heldId} />
                 </article>
               )}
             </div>
@@ -274,13 +276,44 @@ export function App() {
 
 function How({ compact }: { compact?: boolean }) {
   return (
-    <div className="review" id="how">
+    <div className="how" id="how">
       {!compact && <h2 className="t-title">How it works</h2>}
       <ol className="steps">
         <li><div><p className="strong">Paste your year</p><p className="muted">Notes, done lists, messages. The messier and more specific, the better.</p></div></li>
         <li><div><p className="strong">AI finds your wins</p><p className="muted">It groups them into themes and drafts each claim in plain words.</p></div></li>
-        <li><div><p className="strong">Every claim gets a receipt</p><p className="muted">Each claim must quote your notes. We check every quote, and drop any claim we cannot match.</p></div></li>
+        <li><div><p className="strong">Every claim gets a receipt</p><p className="muted">Each claim must quote your notes. We check every quote and drop any claim we cannot match.</p></div></li>
       </ol>
     </div>
+  );
+}
+
+/** The hero: the sample year, printed. Every number on it is counted from the real sample review. */
+const SAMPLE_CHECKED = verifyReceipts(SAMPLE_REVIEW, SAMPLE_NOTES);
+function HeroRoll() {
+  const r = SAMPLE_CHECKED;
+  return (
+    <figure className="hero-roll" aria-label="Sample receipt: a review where every claim is counted against the notes">
+      <div className="roll">
+        <div className="roll-head">
+          <p className="roll-shop" lang="ca">Rebuts</p>
+          <p className="t-small muted">Sample year: a product designer</p>
+        </div>
+        {r.themes.slice(0, 2).map((t, ti) => (
+          <div className="roll-sec" key={ti}>
+            <p className="kicker theme-title"><span className={`swatch m${ti}`} aria-hidden="true" />{t.title}</p>
+            <div className="roll-lines">
+              {t.wins.map((w, wi) => (
+                <p className="line" key={wi}>
+                  <span>{w.claim}</span>
+                  <span className="line-count"><span aria-hidden="true">&times;{w.receipts.length}</span><span className="sr-only">{plural(w.receipts.length, "quote", "quotes")}</span></span>
+                </p>
+              ))}
+            </div>
+          </div>
+        ))}
+        <p className="t-small muted">And {plural(r.themes.slice(2).reduce((n, t) => n + t.wins.length, 0), "more claim", "more claims")} below the fold.</p>
+        <Totals claims={r.kept} receipts={receiptTotal(r.themes)} />
+      </div>
+    </figure>
   );
 }

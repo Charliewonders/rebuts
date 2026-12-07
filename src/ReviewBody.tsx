@@ -13,7 +13,7 @@ export function ReviewBody({ review, active, onReceipt, level = 3 }: { review: C
     <>
       {review.themes.map((t, ti) => (
         <section className="theme" key={ti} aria-labelledby={`theme-${ti}`}>
-          <H className="t-body strong theme-title" id={`theme-${ti}`}>
+          <H className="kicker theme-title" id={`theme-${ti}`}>
             <span className={`swatch m${ti % 6}`} aria-hidden="true" />
             {t.title}
           </H>
@@ -21,6 +21,9 @@ export function ReviewBody({ review, active, onReceipt, level = 3 }: { review: C
             {t.wins.map((w, wi) => (
               <li className={`win${active === winId(ti, wi) ? " is-active" : ""}`} id={winId(ti, wi)} key={wi} tabIndex={-1}>
                 <p className="claim">{w.claim}</p>
+                {w.receipts.length > 0 && (
+                  <p className="line-count"><span aria-hidden="true">&times;{w.receipts.length}</span><span className="sr-only">{w.receipts.length === 1 ? "1 quote" : `${w.receipts.length} quotes`}</span></p>
+                )}
                 {w.impact && <p className="muted">{w.impact}</p>}
                 {w.receipts.length > 0 && (
                   <ul className="receipts" aria-label="Receipts">
@@ -53,13 +56,13 @@ export function ReviewBody({ review, active, onReceipt, level = 3 }: { review: C
         <div className="lists">
           {review.growth.length > 0 && (
             <section aria-labelledby="growth">
-              <H className="t-body strong" id="growth">What I got better at</H>
+              <H className="kicker" id="growth">What I got better at</H>
               <ul className="plain-list">{review.growth.map((g, i) => <li key={i}>{g}</li>)}</ul>
             </section>
           )}
           {review.nextYear.length > 0 && (
             <section aria-labelledby="next">
-              <H className="t-body strong" id="next">Next year</H>
+              <H className="kicker" id="next">Next year</H>
               <ul className="plain-list">{review.nextYear.map((g, i) => <li key={i}>{g}</li>)}</ul>
             </section>
           )}
