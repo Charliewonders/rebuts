@@ -48,6 +48,8 @@ AI Gateway is the core of the app, not a side feature. `netlify/lib/gateway.ts` 
 - A daily sweep deletes past counts, stale held reviews and expired shares.
 - The full plain-words policy is at `/privacy` (`src/Pages.tsx`).
 
+A page for judges, `/how` (`src/HowPage.tsx`), explains the flow and runs the receipts check live in the browser with the same code the server uses.
+
 ## Security and quality
 
 - Strict security headers on every page and API answer (`netlify/lib/security.ts`): a Content Security Policy that allows only this site (no inline code, no third parties), HSTS, no framing, no referrer, and a locked-down permissions policy. The build writes them to `dist/_headers`; the functions add them to their own answers.

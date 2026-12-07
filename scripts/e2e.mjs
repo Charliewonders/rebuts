@@ -130,9 +130,12 @@ await step("a deleted link says so", async () => {
   await visible("its author deleted it");
 });
 
-await step("privacy page and an unknown page load", async () => {
+await step("privacy, how-it's-built and an unknown page load", async () => {
   await page.goto(BASE + "/privacy");
   await visible("Your notes and your privacy");
+  await page.goto(BASE + "/how");
+  await visible("How Rebuts is built");
+  await visible("Not in the notes. Dropped.");
   await page.goto(BASE + "/no-such-page");
   await visible("This page is not here");
 });

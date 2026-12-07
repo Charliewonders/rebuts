@@ -21,7 +21,7 @@ const server = await preview({ preview: { port: 4176, strictPort: true }, logLev
 const b = await chromium.launch({ channel: "msedge" });
 const p = await b.newPage();
 const rows = [];
-for (const [name, path, prep] of [["Home", "/"], ["Sample review", "/", "sample"], ["Privacy", "/privacy"], ["Not found", "/x"]]) {
+for (const [name, path, prep] of [["Home", "/"], ["Sample review", "/", "sample"], ["Privacy", "/privacy"], ["How it's built", "/how"], ["Not found", "/x"]]) {
   await p.goto("http://localhost:4176" + path);
   if (prep) await p.locator(".hero").getByRole("button", { name: "Try a sample year" }).click();
   // the sample review's own text is made-up user content, so score only the interface copy around it

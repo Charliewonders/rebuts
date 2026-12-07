@@ -8,6 +8,7 @@ import { ShareBox } from "./ShareBox.tsx";
 import { StoryButton } from "./Story.tsx";
 import { SharedPage } from "./SharedPage.tsx";
 import { NotFoundPage, PrivacyPage } from "./Pages.tsx";
+import { HowPage } from "./HowPage.tsx";
 
 type Phase =
   | { kind: "compose" }
@@ -95,7 +96,7 @@ export function App() {
   const receiptCount = done ? receiptTotal(done.review.themes) : 0;
   const path = location.pathname.replace(/\/+$/, "") || "/";
   const sharedId = path.match(/^\/r\/([A-Za-z0-9_-]{8,40})$/)?.[1];
-  const other = sharedId ? null : path === "/privacy" ? "privacy" : path === "/" ? null : "missing";
+  const other = sharedId ? null : path === "/privacy" ? "privacy" : path === "/how" ? "how" : path === "/" ? null : "missing";
 
   return (
     <>
@@ -108,12 +109,12 @@ export function App() {
           <span className="sr-only">, home</span>
         </a>
         <nav className="top-links" aria-label="Site">
-          {sharedId || other ? <a className="link" href="/">Write your review</a> : <a className="link" href="#how">How it works</a>}
+          {sharedId || other ? <a className="link" href="/">Write your review</a> : <a className="link" href="/how">How it's built</a>}
         </nav>
       </header>
 
       <main id="main">
-        {sharedId ? <SharedPage id={sharedId} /> : other === "privacy" ? <PrivacyPage /> : other === "missing" ? <NotFoundPage /> : (
+        {sharedId ? <SharedPage id={sharedId} /> : other === "privacy" ? <PrivacyPage /> : other === "how" ? <HowPage /> : other === "missing" ? <NotFoundPage /> : (
           <>
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
@@ -262,6 +263,7 @@ export function App() {
       <footer className="wrap foot t-small">
         <p>Rebuts is free. Your notes are sent once to write your review, and we do not save them. Nothing is kept unless you choose to share.</p>
         <nav className="foot-links" aria-label="Footer">
+          <a className="link" href="/how">How it's built</a>
           <a className="link" href="/privacy">Privacy</a>
           <a className="link" href="https://github.com/Charliewonders/rebuts" rel="noopener noreferrer">Source code</a>
         </nav>

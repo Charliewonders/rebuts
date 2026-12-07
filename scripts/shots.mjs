@@ -20,7 +20,8 @@ const problems = [];
 const widths = [["320", 320, 640], ["360", 360, 780], ["390", 390, 844], ["768", 768, 1024], ["1024", 1024, 768], ["1280", 1280, 800], ["1536", 1536, 864]];
 for (const scheme of ["light", "dark"]) {
   for (const [name, width, height] of widths) {
-    const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, deviceScaleFactor: 1, permissions: ["clipboard-read", "clipboard-write"] });
+    // bypassCSP lets axe be injected; the page's own policy is tested in scripts/e2e.mjs.
+    const ctx = await browser.newContext({ bypassCSP: true, viewport: { width, height }, colorScheme: scheme, deviceScaleFactor: 1, permissions: ["clipboard-read", "clipboard-write"] });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => problems.push(`${name}/${scheme} page error: ${e.message}`));
     const shot = async (label) => {
@@ -56,6 +57,9 @@ for (const scheme of ["light", "dark"]) {
     await shot("gone");
     await page.goto(BASE + "/privacy");
     await shot("privacy");
+    await page.goto(BASE + "/how");
+    await page.waitForTimeout(300);
+    await shot("how");
     await page.goto(BASE + "/no-such-page");
     await shot("not-found");
     await page.goto(BASE + "/");

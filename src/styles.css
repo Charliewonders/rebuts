@@ -233,3 +233,10 @@ button, input, textarea { font: inherit; color: inherit; }
 
 .review-form { display: grid; gap: var(--s5); }
 .stack-3 { display: grid; gap: var(--s3); }
+
+/* how it's built: the live receipts check */
+.demo { display: grid; gap: var(--s4); }
+.demo-notes { font: 400 var(--body) / 1.7 var(--serif); background: var(--band); padding: var(--s4); border-radius: var(--radius); }
+.demo-notes mark { color: var(--on-marker); padding: 1px 2px; border-radius: 2px; }
+.prose .demo-claims { list-style: none; padding: 0; display: grid; gap: var(--s4); }
+.demo-claim { display: grid; gap: var(--s1); }

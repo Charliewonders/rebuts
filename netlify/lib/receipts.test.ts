@@ -79,3 +79,9 @@ test("toMarkdown has no em dashes and lists receipts", () => {
   assert.ok(md.includes('Receipt: "Mentored two new hires"'));
   assert.ok(!md.includes("—"));
 });
+
+test("the live demo on /how keeps the real quote and drops the invented one", () => {
+  const notes = normalise("March: new booking flow shipped. Drop-off on the dates screen went from 33% to 12% in the first month.");
+  assert.equal(isReceipt("Drop-off on the dates screen went from 33% to 12%", notes), true);
+  assert.equal(isReceipt("Bookings doubled after the launch", notes), false);
+});
