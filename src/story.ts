@@ -116,6 +116,18 @@ export async function cardImage(card: Card): Promise<Blob> {
     }
     ctx.textAlign = "left";
     stamp(ctx, W / 2, y + 110);
+    // the same barcode the printed review ends with, drawn from the words on this slip
+    let h = 2166136261;
+    for (const ch of card.title) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    let bx = W / 2 - 200;
+    const top = y + 250;
+    ctx.fillStyle = INK;
+    for (let i = 0; i < 200 && bx < W / 2 + 200; i++) {
+      h = Math.imul(h ^ (h >>> 13), 2654435761) >>> 0;
+      const w = (1 + (h % 3)) * 3, gap = (1 + ((h >>> 4) % 2)) * 3;
+      if (i % 2 === 0) ctx.fillRect(bx, top, w, 70);
+      bx += w + gap;
+    }
   } else {
     if (card.kind === "theme") {
       ctx.fillStyle = MARKS[card.mark]; ctx.beginPath(); ctx.roundRect(L, y + 18, 36, 36, 6); ctx.fill();

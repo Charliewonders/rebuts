@@ -51,9 +51,11 @@ export function NotFoundPage() {
   return (
     <section className="band band-shared" aria-labelledby="nf-title">
       <div className="wrap shared">
-        <div className="sheet review">
+        <div className="roll review">
+          <p className="kicker">No receipt</p>
           <h1 className="t-title" id="nf-title">This page is not here</h1>
-          <p>The address may be mistyped, or the page may have moved.</p>
+          <p>We looked for it in our notes and found nothing, so we will not make it up. The address may be mistyped, or the page may have moved.</p>
+          <p className="total"><span>Pages found</span><span className="total-zero">0</span></p>
           <div className="actions"><a className="btn btn-primary" href="/">Go to Rebuts</a></div>
         </div>
       </div>

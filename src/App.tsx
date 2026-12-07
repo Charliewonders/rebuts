@@ -185,6 +185,7 @@ export function App() {
                       aria-describedby="notes-hint notes-count"
                       aria-invalid={tooLong || undefined}
                       spellCheck
+                      placeholder={"March: shipped the new checkout. Drop-off fell from 33% to 12%.\nJune: ran 8 user tests and wrote a guide so anyone can run one."}
                     />
                     <div className="field-foot">
                       <p className={`hint num${tooLong ? " status-error" : ""}`} id="notes-count">
@@ -209,7 +210,7 @@ export function App() {
               {phase.kind === "working" && (
                 <div className="how">
                   <h2 className="t-title">Your review</h2>
-                  <Status tone="info" icon={I.spin} live>Finding your wins and checking every quote against your notes. This takes about 10 seconds.</Status>
+                  <Status tone="info" icon={I.spin} live>Printing your receipt. We check every quote against your notes first, so this takes about 10 seconds.</Status>
                 </div>
               )}
 
@@ -234,7 +235,7 @@ export function App() {
                     </div>
                     {shape && <MonthStrip shape={shape} review={done.review} onJump={(t, w) => jumpTo(winId(t, w), winId(t, w))} />}
                     <ReviewBody review={done.review} active={active} onReceipt={(id) => jumpTo(id, id)} />
-                    <Totals claims={done.review.kept} receipts={receiptCount} />
+                    <Totals claims={done.review.kept} receipts={receiptCount} seed={done.review.headline + done.notes.length} />
                     <p className="t-small muted roll-foot">Each claim here quotes your notes. Keep this receipt.</p>
                   </div>
 
@@ -263,6 +264,7 @@ export function App() {
       </main>
 
       <footer className="wrap foot t-small">
+        <p className="foot-sign">Thank you for being honest. No refunds on made-up claims.</p>
         <p>Rebuts is free. Your notes are sent once to write your review, and we do not save them. Nothing is kept unless you choose to share.</p>
         <nav className="foot-links" aria-label="Footer">
           <a className="link" href="/how">How it's built</a>
@@ -274,15 +276,22 @@ export function App() {
   );
 }
 
+/** How it works, printed as the receipt it describes: three line items, and what each one costs you. */
 function How({ compact }: { compact?: boolean }) {
+  const steps = [
+    ["Paste your year", "Notes, done lists, messages. The messier and more specific, the better.", "1 min"],
+    ["AI finds your wins", "It groups them into themes and drafts each claim in plain words.", "10 sec"],
+    ["Every claim gets a receipt", "Each claim must quote your notes. We check every quote and drop any claim we cannot match.", "0 made up"],
+  ];
   return (
-    <div className="how" id="how">
-      {!compact && <h2 className="t-title">How it works</h2>}
+    <div className={compact ? "" : "roll how-roll"} id="how">
+      {!compact && <div className="roll-head"><p className="kicker">How it works</p><p className="roll-shop">Your order</p></div>}
       <ol className="steps">
-        <li><div><p className="strong">Paste your year</p><p className="muted">Notes, done lists, messages. The messier and more specific, the better.</p></div></li>
-        <li><div><p className="strong">AI finds your wins</p><p className="muted">It groups them into themes and drafts each claim in plain words.</p></div></li>
-        <li><div><p className="strong">Every claim gets a receipt</p><p className="muted">Each claim must quote your notes. We check every quote and drop any claim we cannot match.</p></div></li>
+        {steps.map(([t, d, cost]) => (
+          <li key={t}><div><p className="strong">{t}</p><p className="muted">{d}</p></div><p className="step-cost">{cost}</p></li>
+        ))}
       </ol>
+      {!compact && <p className="t-small muted roll-foot">Total cost to you: nothing. Your notes are not saved.</p>}
     </div>
   );
 }
@@ -312,7 +321,7 @@ function HeroRoll() {
           </div>
         ))}
         <p className="t-small muted">And {plural(r.themes.slice(2).reduce((n, t) => n + t.wins.length, 0), "more claim", "more claims")} below the fold.</p>
-        <Totals claims={r.kept} receipts={receiptTotal(r.themes)} />
+        <Totals claims={r.kept} receipts={receiptTotal(r.themes)} seed={r.headline} />
       </div>
     </figure>
   );

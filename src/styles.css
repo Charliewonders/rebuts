@@ -179,7 +179,13 @@ button, input, textarea { font: inherit; color: inherit; }
 .how { display: grid; gap: var(--s5); padding: var(--s6); background: var(--sheet); border-radius: var(--radius); }
 .how .how { padding: 0; }
 .steps { list-style: none; padding: 0; display: grid; gap: var(--s5); counter-reset: step; }
-.steps li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s4); counter-increment: step; }
+.steps li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: var(--s4); counter-increment: step; }
+.step-cost { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.steps li:nth-child(3) .step-cost { color: var(--stamp); }
+.how-roll { gap: var(--s5); }
+.how-roll .roll-head { justify-items: start; text-align: left; }
+.barcode { display: block; width: min(70%, 260px); height: 40px; margin: var(--s5) auto 0; color: var(--ink); }
+.foot-sign { font: 700 var(--title) / 1.05 var(--disp); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
 .steps li::before { content: counter(step, decimal-leading-zero); font: 700 var(--title) / 1 var(--disp); color: var(--ink); }
 .steps li:nth-child(3)::before { color: var(--stamp); }
 

@@ -21,14 +21,34 @@ export const Stamp = ({ className = "stamp" }: { className?: string }) => (
   </svg>
 );
 
+/** A till-roll barcode drawn from the review's own words, so no two receipts print the same code. */
+export function Barcode({ seed }: { seed: string }) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const bars: { x: number; w: number }[] = [];
+  let x = 0;
+  for (let i = 0; i < 46; i++) {
+    h = Math.imul(h ^ (h >>> 13), 2654435761) >>> 0;
+    const w = 1 + (h % 3), gap = 1 + ((h >>> 4) % 2);
+    if (i % 2 === 0) bars.push({ x, w });
+    x += w + gap;
+  }
+  return (
+    <svg className="barcode" viewBox={`0 0 ${x} 28`} preserveAspectRatio="none" aria-hidden="true">
+      {bars.map((b, i) => <rect key={i} x={b.x} y="0" width={b.w} height="28" fill="currentColor" />)}
+    </svg>
+  );
+}
+
 /** Claims, receipts and the number that matters: made up, zero. */
-export function Totals({ claims, receipts }: { claims: number; receipts?: number }) {
+export function Totals({ claims, receipts, seed }: { claims: number; receipts?: number; seed?: string }) {
   return (
     <div className="totals">
       <p className="total"><span>Claims</span><span>{claims}</span></p>
       {receipts !== undefined && <p className="total"><span>Receipts</span><span>{receipts}</span></p>}
       <p className="total"><span>Made up</span><span className="total-zero">0</span></p>
       <Stamp />
+      {seed && <Barcode seed={seed} />}
     </div>
   );
 }
@@ -69,7 +89,7 @@ export function MonthStrip({ shape, review, onJump }: { shape: YearShape; review
             ))}
           </ul>
         ) : (
-          <p className="hint">No quotes come from this month.</p>
+          <p className="hint">Nothing quoted from this month. Quiet months count too.</p>
         )}
       </div>
       {shape.undated > 0 && <p className="hint">{plural(shape.undated, "receipt comes", "receipts come")} from before the first month your notes name.</p>}
